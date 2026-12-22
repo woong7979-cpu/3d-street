@@ -59,3 +59,8 @@ node tools/make_region.mjs make paris --lat 48.8655 --lon 2.3465 --street "Rue M
 | `지역교체_프롬프트_공유용.md` | 다른 지역을 만드는 프롬프트 4종 |
 | `regions/README.md` | 지역 자료의 항목과 만드는 순서 |
 | `CREDITS.md`, `credits.html` | 자료 출처와 라이선스 |
+
+## 이용 조건
+
+- 직접 만든 코드와 문서(`index.html`, `src/`, `tools/`, `regions/*/region.json`, md 문서): MIT. `LICENSE`의 저작권 표시를 남기면 자유롭게 사용, 수정, 배포 가능
+- 모델, 질감, 소리(`assets/`)와 지도 자료(`core.json`, `around.json`): MIT가 아님. `CREDITS.md`에 적힌 각각의 조건을 따름
