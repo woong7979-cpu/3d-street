@@ -2,3 +2,6 @@
 .env*
 node_modules/
 tools/.cache/
+regions/*/raw.json
+*.zip
+.DS_Store

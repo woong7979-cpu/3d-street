@@ -46,7 +46,7 @@ node tools/make_region.mjs make paris --lat 48.8655 --lon 2.3465 --street "Rue M
 ## 배포
 
 - 정적 사이트. 빌드 없이 폴더 그대로 올리면 됨 (Vercel, GitHub Pages 등)
-- `tools/`, `raw.json`, md 문서는 `.vercelignore`로 웹에서 제외
+- Vercel에서는 `.vercelignore`로 `tools/`, `raw.json`, md 문서를 웹에서 제외. GitHub Pages에서는 모두 공개됨
 - 다른 지역을 첫 화면으로: `node tools/make_region.mjs default <id>`
 - `index.html`의 `og:url`, `og:image` 주소는 본인 주소로 변경
 - 화면 오른쪽 아래 출처 표시와 `credits.html`은 라이선스 조건이므로 삭제하지 않음
