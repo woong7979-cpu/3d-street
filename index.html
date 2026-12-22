@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="theme-color" content="#0a0b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>방콕 차이나타운</title>
+<meta name="description" content="툭툭으로 달리는 야오와랏 저녁 거리">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="방콕 차이나타운">
+<meta property="og:description" content="툭툭으로 달리는 야오와랏 저녁 거리">
+<meta property="og:url" content="https://bangkok-chinatown.vercel.app/">
+<meta property="og:image" content="https://bangkok-chinatown.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--t:max(10px,env(safe-area-inset-top));--b:max(8px,env(safe-area-inset-bottom));--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));--ink:rgba(10,12,22,.58)}
+  html,body{margin:0;position:fixed;inset:0;overflow:hidden;background:#0a0b14;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#fff;overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block} body>canvas:first-child{position:fixed;left:0;top:0;touch-action:none}
+  .box{position:fixed;background:var(--ink);border-radius:8px;padding:5px 10px;font-size:12px;line-height:1.6}
+  button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+  button:focus-visible,a:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
+  kbd{font:inherit;font-size:11px;background:rgba(255,255,255,.16);border-radius:4px;padding:1px 6px;white-space:nowrap}
+  #speed{right:var(--r);top:var(--t);font-size:17px;padding:4px 12px;font-variant-numeric:tabular-nums}
+  #bar1{position:fixed;left:var(--l);top:var(--t);display:flex;gap:7px}
+  #bar1 button{width:38px;height:38px;border-radius:50%;background:var(--ink);display:grid;place-items:center;padding:0}
+  svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .mute #snd .wave{display:none} #snd .x{display:none} .mute #snd .x{display:inline} .mute #snd{color:#ffb9a8}
+  #horn{display:none!important} .touch #horn{display:grid!important}
+  #road{left:50%;bottom:calc(var(--b) + 26px);transform:translateX(-50%);font-size:14px;max-width:calc(100vw - 330px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mini{position:fixed;left:var(--l);bottom:var(--b);width:124px;height:124px;border-radius:8px;opacity:.85;pointer-events:none}
+  #credit{right:var(--r);bottom:var(--b);font-size:11px;padding:2px 8px;text-align:right}
+  #credit a{color:#9cc3ff}
+  #speed,#road{pointer-events:none}
+  @media (max-width:640px){ #mini{width:92px;height:92px} #road{bottom:auto;top:calc(var(--t) + 46px);max-width:calc(100vw - 30px);font-size:12px} #credit{font-size:10px} }
+
+  /* 시작 안내: 첫 입력이면 사라짐 */
+  #card{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 40px));box-sizing:border-box;background:rgba(12,12,24,.80);border:1px solid #ffb34740;border-radius:14px;padding:18px 20px 16px;font-size:14px;line-height:1.5;transition:opacity .35s,transform .35s;z-index:5}
+  #card.off{opacity:0;visibility:hidden;transform:translate(-50%,-46%);transition:opacity .35s,transform .35s,visibility 0s .35s}
+  #card h1{font-size:20px;margin:0 0 2px} #card p{margin:0 0 12px;color:#d9cfc4;font-size:13px}
+  #card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;align-items:center} #card dt{white-space:nowrap} #card dd{margin:0;color:#eee6dc}
+  #go{width:100%;height:42px;border-radius:21px;background:#ffb347;color:#24160a;font-weight:700}
+  .touch .pc,html:not(.touch) .tp{display:none!important}
+
+  /* 언어 고르기: 불러오는 화면과 시작 안내에 같은 단추 */
+  :lang(th) body,:lang(th) button{font-family:"Leelawadee UI","Noto Sans Thai","Sukhumvit Set",Thonburi,Tahoma,sans-serif}
+  .lang{display:flex;gap:6px;justify-content:center} .lang button[hidden]{display:none} .lang button{height:34px;padding:0 13px;border-radius:17px;background:#ffffff1c;font-size:13px;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Leelawadee UI","Noto Sans Thai",Thonburi,sans-serif}
+  .lang button[aria-pressed=true]{background:#ffb347;color:#24160a;font-weight:700}
+  #card .lang{margin:0 0 14px} .touch .lang button{height:40px;padding:0 16px;border-radius:20px;font-size:15px}
+
+  /* 불러오는 화면: 계산 중에도 멈추지 않게 transform만 움직임 */
+  #load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;gap:14px;text-align:center;background:radial-gradient(circle at 50% 62%,#3a1c22 0,#14101f 46%,#0a0b14 100%);transition:opacity .7s}
+  #load.done{opacity:0;pointer-events:none}
+  #load b{font-size:22px;letter-spacing:.02em}
+  #load .row{display:flex;justify-content:center;gap:16px;height:46px}
+  #load .row i{width:26px;height:21px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#ff7a3c,#d81d10 70%);box-shadow:0 0 18px #ff3a1c88;transform-origin:50% -24px;animation:sway 2.4s ease-in-out infinite alternate}
+  #load .row i:nth-child(2){animation-delay:-.6s} #load .row i:nth-child(3){animation-delay:-1.2s} #load .row i:nth-child(4){animation-delay:-1.8s} #load .row i:nth-child(5){animation-delay:-2.4s}
+  .other [data-region]{visibility:hidden} .nolantern #load .row{display:none}
+  @keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+  #load .bar{width:min(300px,72vw);height:4px;border-radius:2px;background:#ffffff22;overflow:hidden;margin:auto}
+  #bar{height:100%;background:#ffb347;transform-origin:0 50%;transform:scaleX(.02);transition:transform .3s linear;will-change:transform}
+  #stage{font-size:13px;color:#d9cfc4}
+
+  #again{margin:8px auto 0;padding:0 22px;height:42px;border-radius:21px;background:#ffb347;color:#24160a;font-weight:700}
+
+  /* 손가락 조작: 왼쪽 원으로 운전, 오른쪽 아래에 시점·경적, 나머지는 메뉴 안 */
+  .sky #mini,.sky #speed,.sky #road,.sky #touch{opacity:0;pointer-events:none} .sky #touch *{pointer-events:none} #mini,#speed,#road,#touch{transition:opacity .8s}
+  #hint{position:fixed;left:50%;bottom:calc(var(--b) + 48px);transform:translateX(-50%);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .6s;text-shadow:0 1px 4px #000} .fly #hint{opacity:.75}
+  #touch{display:none} .touch #touch{display:block}
+  #touch>*{position:fixed;bottom:calc(var(--b) + 34px);background:rgba(20,22,36,.46);border:1px solid #ffffff44;box-sizing:border-box;touch-action:none;display:grid;place-items:center;padding:0}
+  #stick{left:calc(var(--l) + 8px);width:min(148px,42vw);height:min(148px,42vw);border-radius:50%;place-items:center}
+  #eye{right:calc(var(--r) + 8px);width:min(148px,42vw);height:min(148px,42vw);border-radius:50%} #eye svg{width:100%;height:100%;opacity:.9} #eye path{fill:rgba(255,255,255,.2);stroke-width:2} #eye .c{fill:none;opacity:.75}
+  #touch #eye{background:rgba(20,22,36,.14);border-color:#ffffff26} #eye svg{opacity:.5;transition:opacity .15s} #eye.on svg{opacity:.95}
+  #eye[data-go=u] .u,#eye[data-go=d] .d,#eye[data-go=l] .l,#eye[data-go=r] .r{fill:#ffaa46;stroke:#ffaa46}
+  #stick svg{position:absolute;inset:0;width:100%;height:100%;opacity:.7;pointer-events:none} #knob{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.26);border:1px solid #ffffff66;box-sizing:border-box;pointer-events:none}
+  #stick.on #knob{background:rgba(255,170,70,.75)}
+  #menu,#full{display:none!important} .touch #menu,.touch.canfull #full{display:grid!important}
+  .touch #bar1{gap:8px} .touch #bar1 button{width:46px;height:46px} .touch #bar1 svg{width:23px;height:23px}
+  .touch:not(.open) #bar1 .more{display:none} .touch.open #menu{background:#ffb347;color:#24160a}
+  .touch #horn,.touch #view{position:fixed;right:calc(var(--r) + 20px);bottom:calc(var(--b) + 48px + min(148px,42vw));width:54px!important;height:54px!important;background:rgba(20,22,36,.46);border:1px solid #ffffff44} .touch #view{right:calc(var(--r) + 90px)}
+  .touch #horn:active,.touch #view:active{background:rgba(255,170,70,.75)} .sky #horn,.sky #view{opacity:0;pointer-events:none}
+  .touch #speed{font-size:20px;padding:5px 14px}
+  .touch #mini{bottom:auto;top:calc(var(--t) + 56px);width:78px;height:78px}
+  .touch #road{bottom:auto;top:calc(var(--t) + 50px);left:auto;right:var(--r);transform:none;font-size:13px;padding:2px 10px;max-width:calc(100vw - 130px)}
+  .touch #credit{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 20px)}
+  .touch #card{font-size:16px;line-height:1.6} .touch #card h1{font-size:23px} .touch #card p{font-size:15px} .touch #go{height:52px;border-radius:26px;font-size:18px}
+  @media (max-height:480px){ #card .lang{position:absolute;right:16px;top:12px;margin:0;gap:4px} .touch #card .lang button{height:36px;padding:0 12px;font-size:14px} #card h1{padding-right:215px}
+    #card,.touch #card{top:47%;padding:12px 18px;width:min(560px,calc(100vw - 40px))} .touch #card{font-size:14px} #card p{margin-bottom:6px} #card dl{margin-bottom:8px;gap:3px 14px}
+    .touch #go{height:44px} .touch #mini{width:70px;height:70px} #touch>*{bottom:calc(var(--b) + 14px)} #stick,#eye{width:136px;height:136px}
+    .touch #horn,.touch #view{bottom:calc(var(--b) + 160px)} }
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="bar1">
+  <button id="menu" data-l="menu" aria-label="메뉴" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 7.5h14M5 12h14M5 16.500h14"/></svg></button>
+  <button id="full" data-l="full" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M9 4.500H4.500V9M15 4.500h4.500V9M9 19.500H4.500V15M15 19.500h4.500V15"/></svg></button>
+  <button class="more" data-tap="KeyH" data-h="help" data-l="help" title="조작 안내 (H)" aria-label="조작 안내"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/></svg></button>
+  <button id="snd" class="more" data-tap="KeyM" data-h="mute" data-l="sound" title="소리 끄기 (M)" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.4L12 18.5v-13L7.4 9.5z"/><path class="wave" d="M15.3 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="M15.6 9.8l4.4 4.4M20 9.8l-4.4 4.4"/></svg></button>
+  <button id="view" data-tap="KeyC" data-h="cabin" data-l="camera" title="운전석 시점 (C)" aria-label="시점 바꾸기"><svg viewBox="0 0 24 24"><path d="M4 8h3.2l1.6-2.4h6.4L16.800 8H20v10.500H4z"/><circle cx="12" cy="13" r="3.200"/></svg></button>
+  <button class="more" data-tap="KeyR" data-h="restart" data-l="restart" title="처음 위치 (R)" aria-label="처음 위치로"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.300-5.200M5 4.500v4h4"/></svg></button>
+  <button id="horn" data-tap="Space" data-h="horn" data-l="horn" title="경적" aria-label="경적"><svg viewBox="0 0 24 24"><path d="M4 10.500v3h2.500L16 17.500v-11L6.500 10.500zM18.800 9.500a4 4 0 0 1 0 5M8 14.200l1 4.300h2.500l-.8-3"/></svg></button>
+</div>
+<div id="hint" data-t="skip">화면을 누르면 건너뜁니다</div>
+<div id="road" class="box" style="display:none"></div>
+<canvas id="mini" width="180" height="180"></canvas>
+<div id="speed" class="box">0 km/h</div>
+<div id="credit" class="box"><span id="source"></span> <span id="osm"><span data-t="map">지도</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a id="credits" href="credits.html" target="_blank" rel="noopener" data-t="credits">자료 출처</a></span></div>
+<div id="touch">
+  <div id="stick" role="group" data-l="stick" aria-label="운전: 앞, 뒤, 왼쪽, 오른쪽"><svg viewBox="0 0 148 148"><path d="M67 19l7-7 7 7M67 129l7 7 7-7M19 67l-7 7 7 7M129 67l7 7-7 7"/></svg><div id="knob"></div></div>
+  <div id="eye" role="group" data-l="eye" aria-label="시야: 위, 아래, 왼쪽, 오른쪽. 가운데는 앞 보기"><svg viewBox="0 0 148 148"><path class="u" d="M74 16l17 21H57z"/><path class="d" d="M74 132l17-21H57z"/><path class="l" d="M16 74l21-17v34z"/><path class="r" d="M132 74l-21-17v34z"/><path class="c" d="M56 74q18-20 36 0q-18 20-36 0z"/><circle class="c" cx="74" cy="74" r="5"/></svg></div>
+</div>
+<div id="card" class="off" role="dialog" data-l="help" aria-label="조작 안내">
+  <div class="lang" role="group" aria-label="Language"></div>
+  <h1 data-region="title">방콕 차이나타운</h1>
+  <p data-region="subtitle">툭툭으로 달리는 야오와랏 저녁 거리</p>
+  <dl class="pc">
+    <dt><kbd>W</kbd> <kbd>S</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-t="drive">전진 · 브레이크와 후진</dd>
+    <dt><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd data-t="turn">방향</dd>
+    <dt data-t="mouse">마우스로 끌기</dt><dd data-t="look">위 · 아래 · 옆 둘러보기</dd>
+    <dt><kbd>C</kbd> <kbd>Space</kbd></dt><dd data-t="viewhorn">운전석 시점 · 경적</dd>
+    <dt><kbd>M</kbd> <kbd>R</kbd> <kbd>H</kbd></dt><dd data-t="misc">소리 · 처음 위치 · 안내</dd>
+  </dl>
+  <dl class="tp">
+    <dt data-t="lcircle">왼쪽 원</dt><dd data-t="push">미는 방향으로 운전</dd>
+    <dt data-t="arrows">오른쪽 화살표</dt><dd data-t="look">위 · 아래 · 옆 둘러보기</dd>
+    <dt data-t="small">작은 버튼</dt><dd data-t="viewhorn">운전석 시점 · 경적</dd>
+  </dl>
+  <button id="go" data-t="go">출발하기</button>
+</div>
+<div id="load">
+  <div class="row"><i></i><i></i><i></i><i></i><i></i></div>
+  <b data-region="title">방콕 차이나타운</b>
+  <div class="bar"><div id="bar"></div></div>
+  <div id="stage" data-t="ready">준비 중</div>
+  <div class="lang" role="group" aria-label="Language"></div>
+</div>
+<script type="application/json" id="names">{"langs":["ko","en","th"],"ko":{"title":"방콕 차이나타운","subtitle":"툭툭으로 달리는 야오와랏 저녁 거리","source":"야오와랏 250m"},"en":{"title":"Bangkok Chinatown","subtitle":"Drive a tuk-tuk through Yaowarat at dusk","source":"Yaowarat, 250 m"},"th":{"title":"ไชน่าทาวน์ กรุงเทพฯ","subtitle":"ขับตุ๊กตุ๊กเที่ยวเยาวราชยามค่ำ","source":"เยาวราช 250 ม."}}</script>
+<script>
+  // ── 언어: 주소의 ?lang= → 전에 고른 언어 → 기기 언어 → 영어. 고를 수 있는 언어는 region.json의 languages. [한국어, 영어, 태국어]
+  const WORDS = {
+    ready: ["준비 중","Getting ready","กำลังเตรียม"],
+    s1: ["지도와 사진 질감 받는 중","Downloading map and textures","กำลังดาวน์โหลดแผนที่และพื้นผิว"],
+    s2: ["하늘과 조명 준비 중","Setting up sky and lights","กำลังเตรียมท้องฟ้าและแสงไฟ"],
+    s3: ["건물과 도로 짓는 중","Building the street","กำลังสร้างถนนและอาคาร"],
+    s4: ["노점 차리는 중","Setting up food stalls","กำลังตั้งแผงลอย"],
+    s5: ["사람과 차 배치 중","Placing people and traffic","กำลังจัดวางผู้คนและรถ"],
+    s6: ["간판 불빛 계산 중","Lighting the signs","กำลังเปิดไฟป้ายร้าน"],
+    s7: ["셰이더 준비 중","Preparing graphics","กำลังเตรียมกราฟิก"],
+    s8: ["출발","Ready to go","พร้อมออกเดินทาง"],
+    skip: ["화면을 누르면 건너뜁니다","Tap the screen to skip","แตะหน้าจอเพื่อข้าม"],
+    menu: ["메뉴","Menu","เมนู"],
+    full: ["전체 화면","Full screen","เต็มจอ"],
+    help: ["조작 안내","Controls","วิธีควบคุม"],
+    sound: ["소리","Sound","เสียง"],
+    mute: ["소리 끄기","Mute","ปิดเสียง"],
+    unmute: ["소리 켜기","Unmute","เปิดเสียง"],
+    cabin: ["운전석 시점","Driver view","มุมมองคนขับ"],
+    camera: ["시점 바꾸기","Change view","เปลี่ยนมุมมอง"],
+    restart: ["처음 위치로","Back to start","กลับจุดเริ่มต้น"],
+    horn: ["경적","Horn","แตร"],
+    map: ["지도","Map","แผนที่"],
+    credits: ["자료 출처","Credits","ที่มาของข้อมูล"],
+    stick: ["운전: 앞, 뒤, 왼쪽, 오른쪽","Drive: forward, back, left, right","ขับ: หน้า หลัง ซ้าย ขวา"],
+    eye: ["시야: 위, 아래, 왼쪽, 오른쪽. 가운데는 앞 보기","Look: up, down, left, right. Centre looks ahead","มอง: บน ล่าง ซ้าย ขวา แตะตรงกลางเพื่อมองไปข้างหน้า"],
+    drive: ["전진 · 브레이크와 후진","Go · brake / reverse","เดินหน้า · เบรกและถอยหลัง"],
+    turn: ["방향","Steer","เลี้ยว"],
+    mouse: ["마우스로 끌기","Drag the mouse","ลากเมาส์"],
+    look: ["위 · 아래 · 옆 둘러보기","Look around","มองขึ้น ลง และรอบ ๆ"],
+    viewhorn: ["운전석 시점 · 경적","Driver view · horn","มุมมองคนขับ · แตร"],
+    misc: ["소리 · 처음 위치 · 안내","Sound · restart · help","เสียง · จุดเริ่มต้น · วิธีควบคุม"],
+    lcircle: ["왼쪽 원","Left circle","วงกลมซ้าย"],
+    push: ["미는 방향으로 운전","Push to drive","ดันไปทางที่อยากไป"],
+    arrows: ["오른쪽 화살표","Right arrows","ลูกศรขวา"],
+    small: ["작은 버튼","Small buttons","ปุ่มเล็ก"],
+    go: ["출발하기","Start driving","ออกเดินทาง"],
+    end: ["길 끝 · 되돌아갑니다","End of the road · turning back","สุดถนน · กำลังกลับรถ"],
+    src: ["실제 지도 · {0} · 건물 {1}채 ·","Real map · {0} · {1} buildings ·","แผนที่จริง · {0} · อาคาร {1} หลัง ·"],
+    src2: ["실제 지도 ·","Real map ·","แผนที่จริง ·"],
+    nosrc: ["임시 거리(가상) · 실제 지도 data 없음","Placeholder street · no real map data","ถนนจำลองชั่วคราว · ไม่มีข้อมูลแผนที่จริง"],
+    noshop: ["· 상호는 모두 가상","· all shop names are fictional","· ชื่อร้านทั้งหมดเป็นชื่อสมมติ"],
+    nomap: ["지도 자료({0})를 받지 못해 임시 거리를 보여 줍니다","Map data ({0}) did not load, so a placeholder street is shown","โหลดข้อมูลแผนที่ ({0}) ไม่ได้ จึงแสดงถนนจำลองชั่วคราว"],
+    lost: ["화면을 다시 준비하는 중","Restoring the graphics","กำลังเตรียมภาพใหม่"],
+    lost3: ["화면을 그리는 장치가 자꾸 끊깁니다","The graphics keep getting interrupted","ระบบกราฟิกหยุดทำงานซ้ำหลายครั้ง"],
+    again: ["다시 불러오기","Reload","โหลดใหม่"],
+    e_net: ["파일을 받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 불러와 주세요.","Some files did not download. Check your internet connection and reload.","ดาวน์โหลดไฟล์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วโหลดใหม่"],
+    e_in: ["화면을 준비하다 오류가 났습니다. 다시 불러와 주세요.","Something went wrong while preparing the scene. Please reload.","เกิดข้อผิดพลาดขณะเตรียมภาพ กรุณาโหลดใหม่"],
+    e_file: ["파일을 바로 열면 실행되지 않습니다. README의 방법으로 서버를 켜고 http 주소로 접속해 주세요.","This page cannot run when opened as a file. Start a server as described in the README and open its http address.","เปิดไฟล์โดยตรงไม่ได้ กรุณาเปิดเซิร์ฟเวอร์ตาม README แล้วเข้าผ่านที่อยู่ http"],
+    e_gl: ["이 브라우저에서는 3D 화면(WebGL2)을 쓸 수 없습니다. 최신 크롬·엣지·사파리로 열거나 그래픽 가속 설정을 켜 주세요.","This browser cannot show 3D (WebGL2). Use the latest Chrome, Edge or Safari, or turn on graphics acceleration.","เบราว์เซอร์นี้แสดงภาพ 3 มิติ (WebGL2) ไม่ได้ กรุณาใช้ Chrome, Edge หรือ Safari รุ่นล่าสุด หรือเปิดการเร่งกราฟิก"],
+    e_form: ["지역 자료의 형식이 잘못되었습니다: {0} (쉼표와 따옴표를 확인해 주세요)","The region file is not valid: {0} (check commas and quotes)","รูปแบบไฟล์ข้อมูลพื้นที่ไม่ถูกต้อง: {0} (กรุณาตรวจสอบเครื่องหมายจุลภาคและอัญประกาศ)"],
+    e_none: ["지역 자료를 찾지 못했습니다: {0}","Region file not found: {0}","ไม่พบไฟล์ข้อมูลพื้นที่: {0}"],
+  };
+  const LANGS = { ko: '한국어', en: 'English', th: 'ไทย' }, query = new URLSearchParams(location.search), other = query.get('region');
+  // 지역 이름과 고를 수 있는 언어(langs). 기본 지역은 위에 적혀 있고, region.js가 region.json의 내용으로 바꿈
+  let names = other ? { langs: ['ko', 'en'] } : JSON.parse(document.getElementById('names').textContent), picked, lang;
+  const saved = () => { try { return localStorage.getItem('lang'); } catch {} };
+  const choose = () => { lang = [picked, query.get('lang'), saved(), (navigator.language || '').slice(0, 2).toLowerCase(), 'en'].find(v => names.langs.includes(v)) || names.langs[0]; };
+  const tr = (key, ...a) => (WORDS[key]?.[Object.keys(LANGS).indexOf(lang)] ?? key).replace(/\{(\d)\}/g, (_, i) => a[i]);
+  const say = (e, key, ...a) => { e.dataset.t = key; e.words = a; e.textContent = tr(key, ...a.map(v => typeof v === 'function' ? v() : v)); };   // 언어를 바꾸면 다시 씀. 함수로 준 값은 그때마다 새로 구함
+  const nameOf = k => names[lang]?.[k] || k === 'source' && names[lang]?.title || names.ko?.[k] || '';
+  function paint() {
+    document.documentElement.lang = lang;
+    for (const e of document.querySelectorAll('[data-t]')) say(e, e.dataset.t, ...(e.words || []));
+    for (const e of document.querySelectorAll('[data-l]')) e.setAttribute('aria-label', tr(e.dataset.l));
+    for (const e of document.querySelectorAll('[data-h]')) e.title = tr(e.dataset.h) + (/^Key/.test(e.dataset.tap) ? ` (${e.dataset.tap.slice(3)})` : '');
+    for (const e of document.querySelectorAll('.lang button')) { e.hidden = !names.langs.includes(e.lang); e.setAttribute('aria-pressed', e.lang === lang); }
+    if (names.ko) { document.title = nameOf('title'); for (const e of document.querySelectorAll('[data-region]')) e.textContent = nameOf(e.dataset.region); }
+    const c = document.getElementById('credits'); if (c) c.href = `credits.html?lang=${lang}`;
+  }
+  function setNames(v) { const l = v.langs.filter(k => Object.hasOwn(LANGS, k)); names = { ...v, langs: l.length ? l : ['ko', 'en'] }; choose(); paint(); }
+  function setLang(v) {
+    lang = picked = v; try { localStorage.setItem('lang', v); } catch {}
+    if (query.has('lang')) { query.delete('lang'); history.replaceState(null, '', location.pathname + (`${query}` && `?${query}`) + location.hash); }   // 다시 불러와도 고른 언어가 남게 함
+    paint();
+  }
+  for (const box of document.querySelectorAll('.lang')) for (const k in LANGS) { const b = document.createElement('button'); b.type = 'button'; b.lang = k; b.textContent = LANGS[k]; b.onclick = e => { setLang(k); if (e.detail) b.blur(); }; box.append(b); }
+  // ?region=으로 다른 지역을 열면 그 지역 글자가 올 때까지 기본 지역의 제목을 가림
+  if (other) document.documentElement.classList.add('other', 'nolantern'), document.title = '…';
+  choose(); paint();
+  function noRegion(id, why) { const f = id ? `regions/${id}/region.json` : 'regions/index.json';
+    if (why === 'net') fail('e_net'); else fail(why === 'form' ? 'e_form' : 'e_none', false, f); }
+  // 불러오다 오류가 나면 멈춘 화면 대신 안내
+  const reloadButton = () => { const b = document.createElement('button'); b.id = 'again'; say(b, 'again'); b.onclick = () => location.reload(); document.getElementById('stage').after(b); };
+  const fail = (key, retry = true, ...a) => { const L = document.getElementById('load'), s = document.getElementById('stage'); if (!L || L.classList.contains('done') || L.dataset.fail) return; L.dataset.fail = 1; say(s, key, ...a); if (retry) reloadButton(); };
+  window.words = { say, tr, nameOf, setNames, reloadButton };
+  if (location.protocol === 'file:') fail('e_file', false);
+  else if (!(() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return g; } catch { return null; } })()) fail('e_gl', false);
+  addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'SCRIPT') fail('e_net'); else if (e.message) fail('e_in'); }, true);   // 파일 받기 실패는 위로 전달되지 않아 capture로 받음
+  addEventListener('unhandledrejection', e => fail(/fetch|import|network|load/i.test(String(e.reason && e.reason.message)) ? 'e_net' : 'e_in'));
+  setTimeout(() => { if (!window.steps) fail('e_net'); }, 25000);
+</script>
+<script type="module" src="src/main.js" onerror="fail('e_net')"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>지역 검사</title>
+<style>body{margin:0;background:#14151c;color:#eee;font:14px/1.6 "Malgun Gothic",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 420px;height:100vh} iframe{border:0;width:100%;height:100%} pre{margin:0;padding:14px;overflow:auto;white-space:pre-wrap;font:12px/1.5 Consolas,monospace}</style></head>
+<body><iframe id="f" title="검사할 장면"></iframe><pre id="out">불러오는 중</pre>
+<script>
+// 지역 하나를 열어 검사하고 결과를 JSON으로 보여 줌 (window.result에도 남음, 약 1분)
+// 열기: http://localhost:8765/tools/check_region.html?region=<id>   (&q=phone 이면 휴대전화 화질로)
+// 오류, 불러온 시간, 삼각형 수, 차가 다니는 채로 큰길 왕복, 차를 치운 큰길 왕복과 길 끝 되돌리기, 옆길, 지역 자료에 없는 태국 글자·한자와 기본 영어 글자가 남았는지
+const ask = new URLSearchParams(location.search), F = document.getElementById('f'), O = document.getElementById('out'), wait = ms => new Promise(f => setTimeout(f, ms));
+const R = { region: ask.get('region') || '', ok: false, errors: [], problems: [] }, words = new Set(), show = t => { O.textContent = t + '\n' + JSON.stringify(R, null, 2); };
+let W = null;
+// 장면이 시작되기 전에 글자 그리기와 오류를 엿봄
+const hook = w => { if (w.hooked) return; w.hooked = true; W = w; const g = w.CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText']) { const f = g[k]; g[k] = function (s, ...a) { words.add(String(s)); return f.call(this, s, ...a); }; }
+  const err = m => { m = String(m).slice(0, 300); if (!R.errors.includes(m)) R.errors.push(m); }, ce = w.console.error; w.console.error = (...a) => { err(a.map(x => x?.stack || x).join(' ')); ce.apply(w.console, a); }; const cw = w.console.warn; w.console.warn = (...a) => { (R.warnings ||= []).push(String(a[0]).slice(0, 160)); cw.apply(w.console, a); };
+  w.addEventListener('error', e => err(e.message || `받지 못함: ${e.target?.src || e.target?.href || ''}`), true); w.addEventListener('unhandledrejection', e => err(e.reason?.stack || e.reason)); };
+const spot = (pts, u) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; if (u <= l || i === pts.length - 1) return [a[0] + dx * u, a[1] + dz * u, dx, dz]; u -= l; } };
+const along = (x, z, pts) => { let best = 1e9, u = 0, d = 0; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-9, dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, t = Math.max(0, Math.min(l, (x - a[0]) * dx + (z - a[1]) * dz)), e = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (e < best) { best = e; u = d + t; } d += l; } return u; };
+const size = pts => pts.reduce((a, p, i) => i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0);
+
+// pts를 따라 손잡이 조작만으로 달림. 끝에서는 앞으로만 눌러 저절로 돌아서는지 봄
+// busy = 다른 차가 있을 때: 6초 동안 5m도 못 가면 옆 차로로 비켜 감. oneway = 넓은 일방통행: 돌아올 때는 비워 둔 같은 차로를 거슬러 옴
+async function run(a, pts, off, loops, busy, oneway) {
+  const L = size(pts), T = a.tuk, wrap = v => Math.atan2(Math.sin(v), Math.cos(v)), log = []; let n = 0; const own = off;
+  const lane = (line, u) => { const [x, z, dx, dz] = spot(line, u); return [x + dz * off, z - dx * off, dx, dz]; }, back = [...pts].reverse(), first = lane(pts, Math.min(8, L * .2)); a.set(first[0], first[1], Math.atan2(first[2], first[3]));
+  for (const line of loops) { const P = line === 'back' ? back : pts, name = line === 'back' ? '돌아옴' : '감'; let t = 0, x0 = T.position.x, z0 = T.position.z, stop = 0, worst = 0, at = null, end = L - 13, passed = 0, mark = [0, 0]; off = oneway && line === 'back' ? -own : own;
+    const step = async () => { a.tick(1 / 30); t += 1 / 30; const v = Math.hypot(T.position.x - x0, T.position.z - z0); x0 = T.position.x; z0 = T.position.z; stop = v < .01 ? stop + 1 / 30 : 0; if (stop > worst) { worst = stop; at = [+x0.toFixed(1), +z0.toFixed(1), W.why || '']; } if (++n % 150 === 0) await wait(0); return v * 30; };
+    while (t < 20 + L / 2) { const u = along(T.position.x, T.position.z, P); if (busy && t - mark[0] > 6) { if (u - mark[1] < 5) { off = -off; passed++; } mark = [t, u]; } if (u > end) break; const p = lane(P, Math.min(L, u + 7)), d = wrap(Math.atan2(p[0] - T.position.x, p[1] - T.position.z) - a.heading); a.keys.ArrowLeft = d > .04; a.keys.ArrowRight = d < -.04; const v = await step(); a.keys.KeyW = v < 8; }
+    const u1 = along(T.position.x, T.position.z, P), went = u1 > end, t1 = t; a.keys.ArrowLeft = a.keys.ArrowRight = false; a.keys.KeyW = true; t = 0; let turned = false; const E = spot(P, L);
+    if (went) while (t < 20) { await step(); if (Math.sin(a.heading) * E[2] + Math.cos(a.heading) * E[3] < -.85 && along(T.position.x, T.position.z, P) < L - 6) { turned = true; break; } }
+    a.keys.KeyW = false; log.push({ way: name, reached: went, seconds: +t1.toFixed(1), turned, turnSeconds: +t.toFixed(1), longestStop: +worst.toFixed(1), ...(busy ? { laneChanges: passed } : {}), ...(worst > 1 || !went || !turned ? { stopAt: at } : {}) }); if (!went || !turned) break; }
+  return log;
+}
+(async () => {
+  const q = new URLSearchParams({ intro: '0', lang: 'ko' }); if (R.region) q.set('region', R.region); q.set('q', ask.get('q') || 'normal'); q.set('v', Date.now());
+  const url = new URL('../index.html?' + q, location.href).href; F.src = url; const peek = setInterval(() => { try { const w = F.contentWindow; if (w.location.href === url) hook(w); } catch { } }, 1);
+  const t0 = performance.now(); let L; for (;;) { await wait(100); const d = F.contentDocument; L = d?.getElementById('load'); if (W && L && (L.classList.contains('done') || L.dataset.fail)) break; if (performance.now() - t0 > 90000) break; if (Math.random() < .1) show('불러오는 중'); }
+  clearInterval(peek); R.loadSeconds = +((performance.now() - t0) / 1000).toFixed(1); const a = W?.app;
+  if (!a || L?.dataset.fail) { R.problems.push('장면이 열리지 않음: ' + (F.contentDocument?.getElementById('stage')?.textContent || '')); return; }
+  await Promise.race([a.traffic.loading, wait(15000)]); await wait(1500); show('검사 중');
+  const id = R.region || (await (await fetch('../regions/index.json')).json()).default, reg = await (await fetch(`../regions/${id}/region.json`)).json(); R.region = id; R.title = W.document.title;
+  // 남의 글자: 그려진 태국 글자·한자 가운데 region.json과 거리 이름에 없는 글자
+  const mine = 'ไทย' + JSON.stringify(reg) + (a.core?.streets || []).map(s => s.name).join('') + a.map.roads.map(o => Object.values(o.tags).join('')).join(''), odd = /[\u0e00-\u0e7f\u3400-\u9fff]/; R.words = words.size; R.foreign = [...words, W.document.body.innerText].flatMap(s => { const c = [...s].filter(c => odd.test(c) && !mine.includes(c)); return c.length ? [s.trim().slice(0, 40)] : []; }).slice(0, 20); if (R.foreign.length) R.problems.push('이 지역 자료에 없는 태국 글자나 한자가 그려짐');
+  // 기본 영어 글자: 상호를 현지 글자로 적은 지역에서만 봄
+  const { DEFAULTS: B, region: G } = await F.contentWindow.eval(`import(${JSON.stringify(new URL('../src/region.js', location.href).href)})`), all = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(all) : [], local = /[^\u0000-\u024f\u1e00-\u1eff\u2000-\u2bff]/.test(JSON.stringify([reg.signs?.names, reg.signs?.h]));
+  const base = new Set(all([B.signs.names, B.signs.short, B.signs.marks, B.texts, B.stalls.menu, B.stalls.bottles, B.stalls.bag, B.gate.title, B.gate.sub, B.closed, B.vehicle.text, B.taxi.sign, B.taxi.strip, B.taxi.free, B.taxi.tuk]).filter(s => /[a-z]{3}/i.test(s))), kept = new Set(all(reg));
+  const hidden = new Set([...(G.features.tuktuk || G.vehicle.type === 'tuktuk' ? [] : all([B.vehicle.text, B.taxi.tuk])), ...(a.core?.ends.some(e => ['gate', 'arch'].includes(e.kind)) ? [] : all([B.gate.title, B.gate.sub]))]);
+  R.english = local ? [...words].filter(s => base.has(s) && !kept.has(s) && !hidden.has(s)).slice(0, 30) : []; if (R.english.length) R.problems.push('기본 영어 글자가 남음: region.json의 해당 항목을 현지 언어로 채우기 (README의 "글자", "노점", "차")');
+  const I = a.renderer.info, r = a.renderer; r.setAnimationLoop(null); a.tick(1 / 60); I.autoReset = false; I.reset(); a.draw(1); R.triangles = I.render.triangles; R.calls = I.render.calls; I.autoReset = true; if (R.triangles > 3e6) R.problems.push('삼각형이 300만 개를 넘음');
+  R.cars = a.traffic.cars.length; R.people = a.people.list.length; R.stalls = a.stalls.spots.length;
+  if (!a.core) R.problems.push('core.json이 없어 임시 거리로 열림');
+  else {
+    const left = reg.drive === 'left' ? 1 : -1, st = a.core.streets, M = st.find(s => s.main), e = a.core.ends.find(e => e.start) || a.core.ends.find(e => e.kind === 'bus'), pts = e && Math.hypot(M.pts[0][0] - e.x, M.pts[0][1] - e.z) > 5 ? [...M.pts].reverse() : M.pts, w = a.core.ends.find(e => e.street === (M.key || M.name))?.w || 7;
+    if (R.cars) { R.traffic = await run(a, pts, left * w * (w < 10 ? .25 : .29), ['go', 'back'], true, a.core.flow !== 'twoway' && w >= 10); if (R.traffic.length < 2 || R.traffic.some(d => !d.reached || !d.turned)) R.problems.push('다른 차에 막혀 큰길을 왕복하지 못함'); }
+    a.traffic.cars.splice(0); R.main = {   // 여기부터는 길만 보려고 다른 차를 치움
+       name: M.name, length: Math.round(size(M.pts)), width: +w.toFixed(1), drive: await run(a, pts, left * w * .22, ['go', 'back']) }; if (R.main.drive.length < 2 || R.main.drive.some(d => !d.reached || !d.turned)) R.problems.push('큰길을 왕복하지 못함'); show('옆길 검사 중');
+    R.sides = []; for (const s of st.filter(s => s !== M)) { const d = await run(a, s.pts, 0, ['go']); R.sides.push({ name: s.name, length: Math.round(size(s.pts)), ...d[0] }); if (!d[0].reached || !d[0].turned) R.problems.push(`옆길에서 막힘: ${s.name || s.key}`); }
+    a.draw(2);
+  }
+  if (R.errors.length) R.problems.push('콘솔 오류가 있음'); R.ok = !R.problems.length;
+})().catch(e => R.problems.push('검사 도중 멈춤: ' + e.stack)).finally(() => { window.result = R; document.title = R.ok ? '검사 통과' : '검사 실패'; show(R.ok ? '통과' : '확인할 것이 있음'); });
+</script></body></html>
